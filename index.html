@@ -126,7 +126,7 @@ const $ = id => document.getElementById(id);
 const postsRef = collection(db, "submissions");
 const advertiserRef = collection(db, "advertiser_inquiries");
 // Live scores require a secure server-side proxy URL. Never put a provider API key in this file.
-const LIVE_SCORE_PROXY_URL = "PASTE_YOUR_WORKER_URL_HERE"; // Cloudflare Worker URL डालना बाकी है
+const LIVE_SCORE_PROXY_URL = "https://cricvoice-live-api.sheavendra.workers.dev"; // Cloudflare Worker URL
 
 function showToast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
