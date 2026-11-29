@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="CRICVOICE - Cricket Live Score, News, Records and Community">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CRICVOICE | Cricket Hub</title>
+<style>
+:root{--bg:#080808;--panel:#151515;--panel2:#1d1d1d;--red:#e21b2d;--muted:#aaa;--line:#2b2b2b;--green:#31c878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f7;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px)}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px}.brand span{color:var(--red)}.tag{font-size:10px;color:#aaa;letter-spacing:2px}
+.pill{border:1px solid #55202a;color:#ff6876;background:#251015;border-radius:20px;padding:6px 10px;font-size:11px}
+main{max-width:760px;margin:auto;padding:14px}.hero{background:linear-gradient(135deg,#310b12,#141414 65%);border:1px solid #61202b;border-radius:18px;padding:19px;margin:3px 0 16px}
+.hero h1{font-size:25px;margin:0 0 5px}.hero p{color:#ddd;margin:0;font-size:13px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:19px 2px 10px}.section-head h2{font-size:17px;margin:0}.sub{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}
+.match-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#bbb}.live{color:#ff6471;font-weight:800}.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.team{background:#202020;border-radius:11px;padding:12px;text-align:center}.team b{display:block;font-size:16px}.score{font-size:21px;font-weight:850;margin-top:5px}.overs{font-size:11px;color:#aaa}.match-foot{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:#ddd}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:#161616;color:#ddd;border-radius:20px;padding:8px 13px;font-size:12px}.tab.active{background:var(--red);border-color:var(--red);color:white}
+.page{display:none}.page.active{display:block}
+.news-item{padding:12px 0;border-bottom:1px solid var(--line)}.news-item:last-child{border:0}.news-item b{font-size:14px}.news-item p{font-size:12px;color:#aaa;margin:5px 0 0}
+.btn{background:var(--red);border:0;color:white;border-radius:10px;padding:11px 14px;font-weight:750;font-size:13px;cursor:pointer}.btn.secondary{background:#292929;border:1px solid #444}.btn.small{padding:7px 10px;font-size:11px}
+input,textarea,select{width:100%;background:#0e0e0e;color:white;border:1px solid #383838;border-radius:10px;padding:11px;margin:6px 0 12px;font:inherit;font-size:13px}textarea{min-height:95px;resize:vertical}label{font-size:12px;color:#ccc}
+.notice{font-size:11px;color:#c9aeb1;background:#211317;border:1px solid #48212a;padding:10px;border-radius:10px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#202020;border-radius:11px;text-align:center;padding:13px 5px}.stat strong{display:block;font-size:20px;color:#ff5365}.stat span{font-size:10px;color:#aaa}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#101010;border-top:1px solid #303030;display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+.nav{border:0;background:none;color:#aaa;font-size:10px;display:grid;gap:3px;justify-items:center;min-width:55px}.nav .ico{font-size:19px}.nav.active{color:#ff5365}
+.empty{color:#999;text-align:center;padding:22px;font-size:13px}
+footer{text-align:center;color:#777;font-size:10px;padding:18px}
+@media(min-width:600px){main{padding:20px}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">CRIC<span>VOICE</span></div><div class="tag">CRICKET • STORIES • STATS</div></div><span class="pill">V2.6 • ESPN LIVE</span></header>
+<main>
+<div class="hero"><h1>क्रिकेट की हर आवाज़</h1><p>Live Score, ताज़ा खबरें, रिकॉर्ड और क्रिकेट कम्युनिटी — सब एक जगह।</p></div>
+<div class="tabs" id="topTabs">
+<button class="tab active" data-page="home">होम</button><button class="tab" data-page="live">Live Score</button><button class="tab" data-page="news">News</button><button class="tab" data-page="records">Records</button><button class="tab" data-page="community">Community</button><button class="tab" data-page="advertise">विज्ञापन</button><button class="tab" data-page="admin">Admin</button>
+</div>
+
+<section class="page active" id="home">
+<div class="section-head"><h2>आज का क्रिकेट</h2><span class="sub">CRICVOICE HUB</span></div>
+<div class="card"><div class="match-top"><span>LIVE CRICKET</span><span class="pill" id="homeApiBadge">ESPN FEED</span></div><div id="homeLiveMatches"><div class="empty">लाइव मैच लोड हो रहे हैं…</div></div><div class="match-foot">ESPN सार्वजनिक क्रिकेट डेटा • स्वतः अपडेट</div></div>
+<div class="section-head"><h2>ऐप में क्या मिलेगा?</h2></div>
+<div class="stats"><div class="stat"><strong>LIVE</strong><span>मैच स्कोर</span></div><div class="stat"><strong>NEWS</strong><span>क्रिकेट खबरें</span></div><div class="stat"><strong>STATS</strong><span>रिकॉर्ड</span></div></div>
+<div class="section-head"><h2>लेटेस्ट अपडेट</h2><span class="sub">कम्युनिटी से स्वीकृत</span></div><div id="homeApproved"></div>
+</section>
+
+<section class="page" id="live">
+<div class="section-head"><h2>Live Score Centre</h2><span class="sub" id="refreshState">API: Not connected</span></div>
+<div class="card"><div class="match-top"><span>ESPN CRICKET FEED</span><span class="pill" id="liveApiBadge">CONNECTING…</span></div><div id="liveMatches"><div class="empty">मैच सूची लोड हो रही है…</div></div><button class="btn secondary small" id="refreshMatchesBtn" type="button">↻ स्कोर रिफ्रेश करें</button></div>
+<div class="card"><div class="section-head"><h2>Points Table</h2><span class="sub">ESPN Standings</span></div><select id="seriesSelect"><option value="">सीरीज चुनें</option></select><div id="standingsArea" class="empty">अंक तालिका देखने के लिए सीरीज चुनें।</div></div>
+<div class="card"><div class="section-head"><h2>Match Scorecard</h2><span class="sub">Batting • Bowling • Innings</span></div><div id="scorecardArea" class="empty">लाइव मैच में Scorecard दबाएँ।</div></div>
+<div class="notice">स्कोर ESPN के सार्वजनिक वेब डेटा से लिए जाएंगे। यह अनौपचारिक endpoint है; ESPN इसे कभी भी बदल सकता है। डेटा उपलब्ध न होने पर ऐप गलत स्कोर नहीं दिखाएगा।</div>
+</section>
+
+<section class="page" id="news">
+<div class="section-head"><h2>Cricket News</h2><span class="sub">Hindi + English</span></div>
+<div class="card"><div class="news-item"><b>CRICVOICE पर आपका स्वागत है</b><p>यहां क्रिकेट की खबरें, मैच रिपोर्ट और खिलाड़ियों की कहानियां प्रकाशित होंगी।</p></div><div class="news-item"><b>कम्युनिटी अपडेट कैसे दिखेगा?</b><p>यूज़र की भेजी खबर पहले Pending रहेगी। Admin की मंजूरी के बाद ही सार्वजनिक होगी।</p></div></div>
+</section>
+
+<section class="page" id="records">
+<div class="section-head"><h2>Player Records</h2><span class="sub">रिकॉर्ड लाइब्रेरी</span></div>
+<div class="card"><label>खिलाड़ी खोजें</label><input id="playerSearch" placeholder="जैसे Virat Kohli, MS Dhoni"><div id="recordResult" class="empty">खिलाड़ी का नाम लिखकर खोजें। इस शुरुआती संस्करण में रिकॉर्ड डेटा लाइब्रेरी अभी जोड़ी जानी है।</div></div>
+<div class="notice">आगे के संस्करण में खिलाड़ी प्रोफाइल, टेस्ट/ODI/T20I आंकड़े, शतक, विकेट और करियर टाइमलाइन जोड़ी जाएगी।</div>
+</section>
+
+<section class="page" id="community">
+<div class="section-head"><h2>Community Submission</h2><span class="sub">आपकी क्रिकेट खबर</span></div>
+<div class="card"><form id="submitForm"><label>आपका नाम</label><input id="sender" required maxlength="80" placeholder="नाम लिखें"><label>खबर / अपडेट का शीर्षक</label><input id="postTitle" required maxlength="140" placeholder="मैच या खबर का शीर्षक"><label>पूरी जानकारी</label><textarea id="postBody" required maxlength="5000" placeholder="अपडेट और स्रोत/लिंक लिखें"></textarea><button class="btn" type="submit">जांच के लिए भेजें</button></form><div class="notice">आपकी पोस्ट पहले Pending में जाएगी। यह खबर Firebase में Pending जाएगी। Admin की मंजूरी के बाद सभी यूज़र्स को दिखाई देगी।</div></div>
+<div class="section-head"><h2>Approved Updates</h2></div><div id="communityApproved"></div>
+</section>
+
+<section class="page" id="advertise">
+<div class="section-head"><h2>Advertise with CRICVOICE</h2><span class="sub">BUSINESS ENQUIRY</span></div>
+<div class="card"><form id="advertiserForm"><label>व्यापार / संस्था का नाम</label><input id="adBusiness" required maxlength="100" placeholder="दुकान, ब्रांड या संस्था का नाम"><label>संपर्क व्यक्ति</label><input id="adContact" required maxlength="80" placeholder="आपका नाम"><label>मोबाइल नंबर</label><input id="adPhone" required inputmode="tel" maxlength="15" placeholder="10 अंकों का मोबाइल नंबर"><label>विज्ञापन का विवरण</label><textarea id="adMessage" required maxlength="1000" placeholder="किस प्रकार का विज्ञापन देना चाहते हैं?"></textarea><button class="btn" type="submit">विज्ञापन पूछताछ भेजें</button></form><div class="notice">आपकी पूछताछ CRICVOICE टीम तक पहुँचेगी। कोई भुगतान इस फॉर्म से नहीं लिया जाता।</div></div>
+</section>
+
+<section class="page" id="admin">
+<div class="section-head"><h2>Admin Approval Panel</h2><span class="sub">SECURE ADMIN LOGIN</span></div>
+<div class="card">
+<label>Admin Email</label><input id="adminEmail" type="email" placeholder="Firebase Admin email">
+<label>Admin Password</label><input id="adminPassword" type="password" placeholder="Firebase Admin password">
+<button class="btn" id="adminLoginBtn" type="button">Secure Admin Login</button>
+<button class="btn secondary small" id="adminLogoutBtn" type="button" style="display:none;margin-left:6px">Logout</button>
+<div id="adminAuthState" class="sub" style="margin-top:10px">Admin login के बाद Pending पोस्ट दिखाई देंगी।</div>
+<div id="adminQueue" style="margin-top:12px"></div><div class="section-head"><h2>विज्ञापन पूछताछ</h2></div><div id="adminInquiries"></div>
+</div>
+<div class="notice">यूज़र की पोस्ट Firebase Firestore में Pending सेव होंगी। Admin केवल Firebase Authentication से लॉगिन कर सकेगा। Firestore Rules में Admin UID सुरक्षित रूप से सेट करना जरूरी है।</div>
+</section>
+<footer>© CRICVOICE • Built for cricket fans<br>Version 2.5 • ESPN + Firebase</footer>
+</main>
+<nav class="bottom">
+<button class="nav active" data-page="home"><span class="ico">⌂</span>होम</button>
+<button class="nav" data-page="live"><span class="ico">🏏</span>Live</button>
+<button class="nav" data-page="news"><span class="ico">▤</span>News</button>
+<button class="nav" data-page="records"><span class="ico">★</span>Records</button>
+<button class="nav" data-page="community"><span class="ico">◎</span>Community</button>
+<button class="nav" data-page="advertise"><span class="ico">₹</span>विज्ञापन</button>
+</nav>
+<div id="toast" style="display:none;position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#292929;border:1px solid #555;border-radius:10px;padding:10px 14px;font-size:12px;z-index:10;max-width:90%;text-align:center"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDdt6Xm8qPXnA6QFMPfZDvv4_wx3jd59OQ",
+  authDomain: "cricvoice-2477.firebaseapp.com",
+  projectId: "cricvoice-2477",
+  storageBucket: "cricvoice-2477.firebasestorage.app",
+  messagingSenderId: "771869937630",
+  appId: "1:771869937630:web:f8951aaa68ec6c112c574f",
+  measurementId: "G-E5K7WP5Q95"
+};
+
+// सुरक्षा: इस मान में Firebase Authentication वाले Admin user का वास्तविक UID डालें।
+// केवल HTML में UID छिपाना सुरक्षा नहीं है; Firestore Rules भी वही UID जांचें।
+const ADMIN_UID = "IaPmMA0g6JXamjILM9UVejibrc12";
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+const postsRef = collection(db, "submissions");
+const advertiserRef = collection(db, "advertiser_inquiries");
+// Live scores require a secure server-side proxy URL. Never put a provider API key in this file.
+const LIVE_SCORE_PROXY_URL = "PASTE_YOUR_WORKER_URL_HERE"; // Cloudflare Worker URL डालना बाकी है
+
+function showToast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',3200)}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function postDate(p){const d=p.createdAt?.toDate ? p.createdAt.toDate() : (p.date ? new Date(p.date) : null);return d ? d.toLocaleString('hi-IN') : 'अभी-अभी'}
+function cardPost(p){return `<div class="card"><b>${escapeHtml(p.title)}</b><p style="font-size:12px;color:#ccc">${escapeHtml(p.body)}</p><div class="sub">By ${escapeHtml(p.name)} • ${postDate(p)}</div></div>`}
+
+let approvedUnsubscribe = null;
+function renderApproved(){
+  if (approvedUnsubscribe) return;
+  const q = query(postsRef, where('status','==','approved'));
+  approvedUnsubscribe = onSnapshot(q, snap => {
+    const posts = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)));
+    const html = posts.length ? posts.map(cardPost).join('') : '<div class="empty">अभी कोई स्वीकृत कम्युनिटी अपडेट नहीं है।</div>';
+    $('homeApproved').innerHTML=html; $('communityApproved').innerHTML=html;
+  }, e => {
+    console.error(e);
+    const msg='<div class="empty">Firebase से अपडेट नहीं मिल पाए। Firestore Rules और इंटरनेट कनेक्शन जांचें।</div>';
+    $('homeApproved').innerHTML=msg; $('communityApproved').innerHTML=msg;
+  });
+}
+
+$('submitForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const name=$('sender').value.trim(), title=$('postTitle').value.trim(), body=$('postBody').value.trim();
+  if(!name||!title||!body) return;
+  try {
+    await addDoc(postsRef,{name,title,body,status:'pending',createdAt:serverTimestamp()});
+    e.target.reset(); showToast('आपकी खबर Firebase में Pending भेज दी गई है। Admin की मंजूरी बाकी है।');
+  } catch(err) { console.error(err); showToast('पोस्ट नहीं भेजी गई। Firebase Rules/Auth सेटिंग जांचें।'); }
+});
+
+$('advertiserForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const business=$('adBusiness').value.trim(), contact=$('adContact').value.trim(), phone=$('adPhone').value.trim(), message=$('adMessage').value.trim();
+  if(!business||!contact||!phone||!message) return;
+  if(!/^[0-9+()\- ]{10,15}$/.test(phone)){showToast('कृपया सही मोबाइल नंबर लिखें।');return;}
+  try {
+    await addDoc(advertiserRef,{business,contact,phone,message,status:'new',createdAt:serverTimestamp()});
+    e.target.reset(); showToast('विज्ञापन पूछताछ भेज दी गई है।');
+  } catch(err) { console.error(err); showToast('पूछताछ नहीं भेजी गई। Firebase Rules जांचें।'); }
+});
+
+async function renderInquiries(){
+  if(!auth.currentUser || auth.currentUser.uid!==ADMIN_UID || ADMIN_UID==='PASTE_ADMIN_UID_HERE') return;
+  try {
+    const snap=await getDocs(advertiserRef);
+    const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)));
+    $('adminInquiries').innerHTML=items.length?items.map(x=>`<div class="card"><b>${escapeHtml(x.business)}</b><p style="font-size:12px">${escapeHtml(x.message)}</p><div class="sub">${escapeHtml(x.contact)} • ${escapeHtml(x.phone)} • ${postDate(x)}</div></div>`).join(''):'<div class="empty">अभी कोई विज्ञापन पूछताछ नहीं है।</div>';
+  } catch(e) { console.error(e); $('adminInquiries').innerHTML='<div class="empty">विज्ञापन पूछताछ नहीं खुली।</div>'; }
+}
+
+async function renderQueue(){
+  if(!auth.currentUser || auth.currentUser.uid!==ADMIN_UID || ADMIN_UID==='PASTE_ADMIN_UID_HERE'){
+    $('adminQueue').innerHTML='<div class="empty">Admin UID सेट और सत्यापित होने के बाद ही यह पैनल खुलेगा।</div>'; return;
+  }
+  try {
+    const q=query(postsRef,where('status','==','pending'));
+    const snap=await getDocs(q);
+    const posts=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('adminQueue').innerHTML=posts.length?posts.map(p=>`<div class="card"><b>${escapeHtml(p.title)}</b><p style="font-size:12px">${escapeHtml(p.body)}</p><div class="sub">${escapeHtml(p.name)} • ${postDate(p)}</div><button class="btn small" data-approve="${p.id}">Approve</button> <button class="btn secondary small" data-reject="${p.id}">Reject</button></div>`).join(''):'<div class="empty">कोई Pending पोस्ट नहीं।</div>';
+    $('adminQueue').querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>moderate(b.dataset.approve,'approved')));
+    $('adminQueue').querySelectorAll('[data-reject]').forEach(b=>b.addEventListener('click',()=>moderate(b.dataset.reject,'rejected')));
+  } catch(e) { console.error(e); $('adminQueue').innerHTML='<div class="empty">Pending सूची नहीं खुली। Firestore Rules जांचें।</div>'; }
+}
+async function moderate(id,status){
+  try { if(status==='rejected') await deleteDoc(doc(db,'submissions',id)); else await updateDoc(doc(db,'submissions',id),{status}); await renderQueue(); await renderApproved(); showToast(status==='approved'?'पोस्ट Approved हो गई।':'पोस्ट Reject कर दी गई।'); }
+  catch(e){console.error(e);showToast('कार्रवाई नहीं हुई। Admin UID/Rules जांचें।')}
+}
+
+$('adminLoginBtn').addEventListener('click',async()=>{
+  try { await signInWithEmailAndPassword(auth,$('adminEmail').value.trim(),$('adminPassword').value); }
+  catch(e){console.error(e);showToast('लॉगिन नहीं हुआ। Email/Password और Firebase Authentication जांचें।')}
+});
+$('adminLogoutBtn').addEventListener('click',()=>signOut(auth));
+onAuthStateChanged(auth,user=>{
+  const isAdmin=!!user && user.uid===ADMIN_UID && ADMIN_UID!=='PASTE_ADMIN_UID_HERE';
+  $('adminAuthState').textContent=user?(isAdmin?'Admin लॉगिन सफल।':'लॉगिन हुआ, लेकिन यह Admin UID नहीं है।'):'Admin लॉगिन नहीं है।';
+  $('adminLogoutBtn').style.display=user?'inline-block':'none';
+  if(user && !isAdmin) showToast('यह अकाउंट Admin के रूप में अधिकृत नहीं है।');
+  renderQueue();
+  if(isAdmin) renderInquiries();
+});
+
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='admin'){renderQueue();renderInquiries();}if(page==='home'||page==='community')renderApproved()}
+document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.page)));
+$('playerSearch').addEventListener('input',e=>{$('recordResult').textContent=e.target.value.trim()?'रिकॉर्ड डेटाबेस अगले चरण में जोड़ा जाएगा। अभी कोई अप्रमाणित आंकड़ा नहीं दिखाया जा रहा।':'खिलाड़ी का नाम लिखकर खोजें।'});
+
+// ESPN live feed: the Worker keeps upstream access separate from the app UI.
+let lastMatchPayload = null;
+function eventTeams(ev){
+  const comp = ev.competitions?.[0] || ev.competition || {};
+  const teams = comp.competitors || ev.competitors || [];
+  return teams.map(t => ({
+    name: t.team?.displayName || t.team?.name || t.displayName || t.name || 'Team',
+    abbr: t.team?.abbreviation || t.abbreviation || '',
+    score: t.score || t.linescores?.map(x=>x.displayValue||x.value).join('/') || '',
+    winner: !!t.winner
+  }));
+}
+function matchCard(ev){
+  const teams = eventTeams(ev);
+  const leagueId = ev.league?.id || ev.leagueId || ev.season?.id || '';
+  const eventId = ev.id || ''; 
+  const status = ev.status?.type?.shortDetail || ev.status?.type?.detail || ev.status || ev.note || 'मैच विवरण';
+  const title = ev.name || ev.shortName || 'Cricket Match';
+  const teamHtml = teams.length ? teams.map(t=>`<div class="team"><b>${escapeHtml(t.name)}</b><div class="score">${escapeHtml(t.score || '—')}</div><div class="overs">${escapeHtml(t.abbr)}</div></div>`).join('') : `<div class="empty">स्कोरकार्ड खोलने के लिए मैच विवरण उपलब्ध होने पर दिखेगा।</div>`;
+  return `<div class="card"><div class="match-top"><span>${escapeHtml(ev.season?.name || ev.league?.name || 'CRICKET')}</span><span class="live">${escapeHtml(status)}</span></div><b>${escapeHtml(title)}</b><div class="teams">${teamHtml}</div><div class="match-foot">${ev.date ? new Date(ev.date).toLocaleString('hi-IN') : ''}</div><button class="btn secondary small" data-scorecard="${escapeHtml(eventId)}" data-league="${escapeHtml(leagueId)}">Scorecard देखें</button></div>`;
+}
+function extractEvents(payload){
+  const out=[];
+  const sports=payload?.sports || [];
+  for(const sport of sports){
+    for(const league of (sport.leagues||[])){
+      for(const ev of (league.events||[])) out.push({...ev, league:{name:league.name,id:league.id}});
+    }
+  }
+  // Some ESPN payloads expose events at the top level.
+  for(const ev of (payload?.events||[])) out.push(ev);
+  const seen=new Set();
+  return out.filter(ev=>{const k=String(ev.id||ev.uid||ev.name);if(seen.has(k))return false;seen.add(k);return true;});
+}
+function renderMatchAreas(payload){
+  const events=extractEvents(payload);
+  const series=(payload?.sports||[]).flatMap(sp=>sp.leagues||[]);
+  const sel=$('seriesSelect'); if(sel){const keep=sel.value;sel.innerHTML='<option value="">सीरीज चुनें</option>'+series.map(l=>`<option value="${escapeHtml(l.id)}">${escapeHtml(l.name||l.shortName||'Series')}</option>`).join(''); if(keep)sel.value=keep;}
+  const sorted=events.sort((a,b)=>{
+    const aLive=/in progress|live|halftime/i.test(JSON.stringify(a.status||''))?0:1;
+    const bLive=/in progress|live|halftime/i.test(JSON.stringify(b.status||''))?0:1;
+    return aLive-bLive;
+  });
+  const markup=sorted.length?sorted.slice(0,18).map(matchCard).join(''):'<div class="empty">ESPN से इस समय मैच सूची नहीं मिली। कुछ देर बाद फिर रिफ्रेश करें।</div>';
+  $('liveMatches').innerHTML=markup;
+  $('homeLiveMatches').innerHTML=sorted.length?sorted.slice(0,3).map(matchCard).join(''):'<div class="empty">इस समय लाइव/आगामी मैच डेटा उपलब्ध नहीं है।</div>';
+  document.querySelectorAll('[data-scorecard]').forEach(b=>b.addEventListener('click',()=>loadScorecard(b.dataset.league,b.dataset.scorecard)));
+}
+async function loadScorecard(league,event){
+  const area=$('scorecardArea'); if(!league||!event){area.textContent='इस मैच का ESPN series/event ID उपलब्ध नहीं है।';return;}
+  area.innerHTML='<div class="empty">Scorecard लोड हो रहा है…</div>';
+  try{const base=LIVE_SCORE_PROXY_URL.replace(/\/+$/,'');const r=await fetch(`${base}/summary?league=${encodeURIComponent(league)}&event=${encodeURIComponent(event)}`);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
+    const cards=d.matchcards||d.boxscore||d; let html='';
+    if(Array.isArray(cards)){html=cards.map((c,i)=>`<div class="card"><b>${escapeHtml(c.title||c.name||('Innings '+(i+1)))}</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#ddd">${escapeHtml(JSON.stringify(c,null,2))}</pre></div>`).join('');}
+    else html=`<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#ddd">${escapeHtml(JSON.stringify(cards,null,2))}</pre>`;
+    area.innerHTML=html||'<div class="empty">इस मैच का scorecard ESPN ने नहीं भेजा।</div>';
+  }catch(e){console.error(e);area.innerHTML='<div class="empty">Scorecard नहीं मिला। Worker URL/ESPN endpoint जाँचें।</div>'; }
+}
+async function loadStandings(){
+ const league=$('seriesSelect').value,area=$('standingsArea'); if(!league){area.textContent='अंक तालिका देखने के लिए सीरीज चुनें।';return;}
+ area.innerHTML='<div class="empty">Points Table लोड हो रही है…</div>';
+ try{const base=LIVE_SCORE_PROXY_URL.replace(/\/+$/,'');const r=await fetch(`${base}/standings?league=${encodeURIComponent(league)}`);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
+  const groups=d.standings||d.children||d.groups||[]; let rows=[];
+  const walk=x=>{if(Array.isArray(x)){x.forEach(walk);return;}if(!x||typeof x!=='object')return;if(x.team||x.teamName||x.name&&x.stats){rows.push(x);return;}Object.values(x).forEach(v=>{if(v&&typeof v==='object')walk(v)});};walk(groups);
+  if(!rows.length){area.innerHTML=`<pre style="white-space:pre-wrap;font-size:11px;overflow-wrap:anywhere">${escapeHtml(JSON.stringify(d,null,2))}</pre>`;return;}
+  area.innerHTML=rows.map(x=>{const stats=Array.isArray(x.stats)?x.stats:[];const get=(...names)=>{const q=stats.find(z=>names.includes(z.name));return q?.displayValue??q?.value??'—'};return `<div class="news-item"><b>${escapeHtml(x.team?.displayName||x.team?.name||x.teamName||x.name||'Team')}</b><p>मैच: ${escapeHtml(get('gamesPlayed','played'))} • जीत: ${escapeHtml(get('wins'))} • हार: ${escapeHtml(get('losses'))} • अंक: ${escapeHtml(get('points','matchPoints'))} • स्थान: ${escapeHtml(get('rank'))}</p></div>`}).join('');
+ }catch(e){console.error(e);area.innerHTML='<div class="empty">Points Table नहीं मिली। इस series में standings उपलब्ध न हो सकती है।</div>'; }
+}
+$('seriesSelect').addEventListener('change',loadStandings);
+async function loadLiveMatches(){
+  const badge=$('liveApiBadge'), homeBadge=$('homeApiBadge');
+  if(!LIVE_SCORE_PROXY_URL || LIVE_SCORE_PROXY_URL.includes('PASTE_YOUR_WORKER_URL_HERE')){
+    if(badge)badge.textContent='WORKER URL NEEDED';
+    if(homeBadge)homeBadge.textContent='SETUP PENDING';
+    $('liveMatches').innerHTML='<div class="empty">Worker deploy होने के बाद ESPN मैच अपने-आप दिखेंगे।</div>';
+    $('homeLiveMatches').innerHTML='<div class="empty">एक बार Worker URL जोड़ना बाकी है।</div>';
+    $('refreshState').textContent='API: Worker URL pending';
+    return;
+  }
+  try{
+    if(badge)badge.textContent='UPDATING…';
+    const base=LIVE_SCORE_PROXY_URL.replace(/\/+$/,'');
+    const res=await fetch(base+'/matches',{headers:{'Accept':'application/json'}});
+    if(!res.ok) throw new Error('ESPN feed HTTP '+res.status);
+    const data=await res.json();
+    lastMatchPayload=data;
+    renderMatchAreas(data);
+    if(badge)badge.textContent='CONNECTED';
+    if(homeBadge)homeBadge.textContent='CONNECTED';
+    $('refreshState').textContent='API: ESPN connected';
+  }catch(err){
+    console.error('ESPN live feed:',err);
+    if(badge)badge.textContent='RETRY LATER';
+    if(homeBadge)homeBadge.textContent='FEED ERROR';
+    $('liveMatches').innerHTML='<div class="empty">ESPN डेटा अभी नहीं मिला। नेटवर्क/Worker URL जांचें और दोबारा कोशिश करें।</div>';
+    $('refreshState').textContent='API: feed unavailable';
+  }
+}
+$('refreshMatchesBtn').addEventListener('click',loadLiveMatches);
+loadLiveMatches();
+setInterval(loadLiveMatches, 30*1000);
+
+renderApproved();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW registration failed',err));}
+if(!LIVE_SCORE_PROXY_URL || LIVE_SCORE_PROXY_URL.includes('PASTE_YOUR_WORKER_URL_HERE')){
+  $('refreshState').textContent='API: Worker URL pending';
+}
+</script>
+</body></html>
