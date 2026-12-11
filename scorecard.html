@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hi"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricvoice™ - Full Scorecard + Live Feed</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0b1220;color:#fff}
+header{background:#0f7a3d;padding:14px 14px 10px;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:22px}h1 span{color:#ffe600}small{opacity:.85}
+.card{background:#16203a;margin:12px;border-radius:14px;padding:14px}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #2b3a5f;background:#0b1220;color:#fff;margin:6px 0}
+button{background:#ffe600;border:0;padding:11px 14px;border-radius:10px;font-weight:800;cursor:pointer;width:100%}
+button.ghost{background:#24365f;color:#fff}
+.match{border:1px solid #2b3a5f;border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+.live{display:inline-block;background:#ff2d2d;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;background:#24365f;color:#fff}
+.tabs button.on{background:#ffe600;color:#000}
+table{width:100%;border-collapse:collapse;font-size:14px}th{color:#ffe600;text-align:left}td,th{padding:7px 4px;border-bottom:1px solid #2b3a5f}
+.badge{background:#ffe600;color:#000;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:800}
+.feed{border-left:3px solid #ffe600;padding:8px 10px;margin:8px 0;background:#0b1220;border-radius:0 10px 10px 0}
+.cmt{border-bottom:1px solid #2b3a5f;padding:9px 0}.cmt b{color:#ffe600}
+.muted{opacity:.75;font-size:13px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+</style></head>
+<body>
+<header><h1>Cricvoice<span>™</span></h1><small>Full Scorecard • Commentary • Live Feed • Comments</small></header>
+
+<div class="card">
+<b>1. Apni CricAPI Key yahan daalo (ek baar)</b>
+<input id="key" placeholder="CricAPI Key - jaise xxxxxxxx-xxxx-xxxx">
+<button onclick="saveKey()">Save Key & Live Matches Load Karo</button>
+<p class="muted" id="status">Key saved hogi to phone me hi rahegi, kahi upload nahi hogi.</p>
+<div class="row"><span id="updated">Last update: -</span><span><span class="live">● LIVE</span> <span id="sec">15s</span></span></div>
+<button class="ghost" onclick="loadMatches()">🔄 Abhi Refresh Karo</button>
+</div>
+
+<div class="card"><h3 style="margin:0 0 8px">Aaj ke Live / Aane wale Matches</h3><div id="matches">Pehle Key daalo, phir matches aayenge.</div></div>
+
+<div class="card" id="detail" style="display:none">
+<div class="row"><h2 id="mtitle" style="margin:0;font-size:18px"></h2><span id="mscore" class="badge"></span></div>
+<p class="muted" id="mstatus"></p>
+<div class="tabs">
+<button id="t1" class="on" onclick="showTab('score')">Scorecard</button>
+<button id="t2" onclick="showTab('comm')">Commentary / Live Feed</button>
+<button id="t3" onclick="showTab('cmt')">Comments</button>
+</div>
+<div id="scoreBox"></div>
+<div id="commBox" style="display:none"></div>
+<div id="cmtBox" style="display:none">
+<b>Apna Comment Likho</b>
+<input id="cname" placeholder="Apna naam">
+<textarea id="ctext" rows="2" placeholder="Is match ke baare me kya lag raha hai?"></textarea>
+<button onclick="addComment()">Comment Post Karo</button>
+<p class="muted">Note: Ye comment abhi isi phone me save hoga. Sabhi users ko dikhane ke liye Firebase chahiye - neeche step diya hai.</p>
+<div id="cmtList"></div>
+</div>
+</div>
+
+<div class="card"><b>Ye fix kyun kaam karega?</b><ul>
+<li><b>Full Scorecard:</b> Sirf <code>currentMatches</code> se total hi aata hai. Ye file <code>match_scorecard</code> se batting, bowling, fall of wickets, extras laati hai.</li>
+<li><b>Commentary / Live Feed:</b> <code>cricketCommentary</code> se ball-by-ball aata hai. Auto-refresh 15 sec par hai, isliye feed ab neend me nahi chalega.</li>
+<li><b>Comment Section:</b> Match ke andar 3rd tab me hai. User ka naam + comment dikhega.</li>
+</ul>
+<b>Vercel me kaise lagaye?</b><br><span class="muted">1. Is file ko apne GitHub repo me <code>index.html</code> se replace karo ya nayi file <code>scorecard.html</code> bana kar upload karo.<br>2. Vercel auto-deploy hoga.<br>3. Phone me kholo, Key daalo, kisi Live match par tap karo.</span></div>
+
+<script>
+let KEY=localStorage.getItem('cric_key')||'', MID='', MDATA=null, TIMER=null, COUNT=15;
+document.getElementById('key').value=KEY;
+function saveKey(){KEY=document.getElementById('key').value.trim(); if(!KEY){alert('Key daalo pehle');return;} localStorage.setItem('cric_key',KEY); loadMatches();}
+async function api(url){let r=await fetch(url); return r.json();}
+async function loadMatches(){
+ if(!KEY){alert('Pehle CricAPI Key daalo');return;}
+ document.getElementById('status').textContent='Loading...';
+ try{
+  let d=await api('https://api.cricapi.com/v1/currentMatches?apikey='+KEY+'&offset=0');
+  let list=(d.data||[]).filter(m=>m.matchStarted||m.status!=='Match not started');
+  if(!list.length) list=d.data||[];
+  document.getElementById('matches').innerHTML=list.map((m,i)=>`<div class="match" onclick="openMatch('${m.id}')"><div class="row"><b>${m.name||m.teams?.join(' vs ')}</b>${m.matchStarted?'<span class="live">LIVE</span>':''}</div><div class="muted">${m.status||''} • ${m.venue||''}</div><b>${(m.score||[]).map(s=>s.inning+': '+s.r+'/'+s.w+' ('+s.o+' ov)').join(' | ')||'Score abhi nahi aaya'}</b></div>`).join('')||'Koi live match nahi mila. Thodi der baad refresh karo.';
+  document.getElementById('status').textContent='Matches load ho gaye. Kisi match par tap karo.';
+ }catch(e){document.getElementById('status').textContent='Error: '+e.message+' - Key ya internet check karo.';}
+}
+async function openMatch(id){
+ MID=id; document.getElementById('detail').style.display='block';
+ document.getElementById('scoreBox').innerHTML='Scorecard load ho raha hai...';
+ document.getElementById('commBox').innerHTML='Commentary load ho rahi hai...';
+ try{
+  let s=await api('https://api.cricapi.com/v1/match_scorecard?apikey='+KEY+'&id='+id);
+  let d=s.data||s; MDATA=d;
+  document.getElementById('mtitle').textContent=d.name||'Match';
+  document.getElementById('mstatus').textContent=d.status||d.matchType||'';
+  document.getElementById('mscore').textContent=(d.score||[]).map(x=>x.inning+': '+x.r+'/'+x.w).join(' | ');
+  let html='';
+  (d.scorecard||[]).forEach(inn=>{
+    html+=`<h3>${inn.inning||''} - ${inn.totals?.R||''}/${inn.totals?.W||''} (${inn.totals?.O||''} ov)</h3><b>Batting</b><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr>`;
+    (inn.batting||[]).forEach(b=>{html+=`<tr><td>${b.batter?.name||''}<br><span class="muted">${b['dismissal-text']||'not out'}</span></td><td><b>${b.r||0}</b></td><td>${b.b||0}</td><td>${b['4s']||0}</td><td>${b['6s']||0}</td></tr>`});
+    html+=`</table><b>Bowling</b><table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr>`;
+    (inn.bowling||[]).forEach(b=>{html+=`<tr><td>${b.bowler?.name||''}</td><td>${b.o||0}</td><td>${b.r||0}</td><td><b>${b.w||0}</b></td></tr>`});
+    html+=`</table><p class="muted">Extras: ${inn.extras?.r||0} • Fall of wickets: ${(inn['fallofwickets']||[]).map(f=>f.score+' ('+f.name+')').join(', ')||'-'}</p>`;
+  });
+  if(!html) html='<p>Full scorecard abhi API me nahi aaya. Match start hone ke baad ya thodi der me refresh karo. Yehi wajah thi ki pehle scorecard nahi mil raha tha - currentMatches me full data hota hi nahi.</p><pre style="white-space:pre-wrap;font-size:12px">'+JSON.stringify(d).slice(0,1500)+'</pre>';
+  document.getElementById('scoreBox').innerHTML=html;
+  loadCommentary(); renderComments();
+ }catch(e){document.getElementById('scoreBox').innerHTML='Error: '+e.message;}
+ startAuto();
+}
+async function loadCommentary(){
+ try{
+  let c=await api('https://api.cricapi.com/v1/cricketCommentary?apikey='+KEY+'&id='+MID);
+  let list=c.data?.commentary||c.data||[];
+  if(typeof list==='string') list=[{comm:list}];
+  document.getElementById('commBox').innerHTML='<b>Live Feed - Ball by Ball (naya sabse upar)</b>'+ (list.length? list.slice().reverse().slice(0,40).map(x=>`<div class="feed"><b>${x.over||''} ${x.score||''}</b><br>${x.comm||x.commentary||JSON.stringify(x)}</div>`).join('') : '<p>Commentary abhi nahi aayi. Match live hone par yahan ball-by-ball aayegi.</p>');
+  document.getElementById('updated').textContent='Last update: '+new Date().toLocaleTimeString('hi-IN');
+ }catch(e){document.getElementById('commBox').innerHTML='Commentary load nahi hui: '+e.message;}
+}
+function showTab(t){
+ ['t1','t2','t3'].forEach((x,i)=>document.getElementById(x).classList.toggle('on', ['score','comm','cmt'][i]===t));
+ document.getElementById('scoreBox').style.display=t==='score'?'block':'none';
+ document.getElementById('commBox').style.display=t==='comm'?'block':'none';
+ document.getElementById('cmtBox').style.display=t==='cmt'?'block':'none';
+ if(t==='comm') loadCommentary();
+}
+function getCmts(){try{return JSON.parse(localStorage.getItem('cric_cmt_'+MID)||'[]')}catch(e){return[]}}
+function renderComments(){let l=getCmts(); document.getElementById('cmtList').innerHTML=l.length?l.map(c=>`<div class="cmt"><b>${c.name}</b> <span class="muted">${c.time}</span><br>${c.text}</div>`).join(''):'<p class="muted">Abhi koi comment nahi. Pehla comment tum likho.</p>';}
+function addComment(){let n=document.getElementById('cname').value.trim()||'Guest'; let t=document.getElementById('ctext').value.trim(); if(!t){alert('Comment likho');return;} let a=getCmts(); a.unshift({name:n,text:t,time:new Date().toLocaleString('hi-IN')}); localStorage.setItem('cric_cmt_'+MID,JSON.stringify(a)); document.getElementById('ctext').value=''; renderComments();}
+function startAuto(){if(TIMER) clearInterval(TIMER); COUNT=15; TIMER=setInterval(()=>{COUNT--; document.getElementById('sec').textContent=COUNT+'s'; if(COUNT<=0){COUNT=15; loadMatches(); if(MID){openMatch(MID);} }},1000);}
+if(KEY) loadMatches();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+  
